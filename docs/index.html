@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunrise – Date and Time Library for Zig</title>
+  <meta name="description" content="Sunrise is a modern date and time manipulation library for Zig with fluent method chaining API. Learn how to parse, manipulate, and format dates with Sunrise." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a href="#overview" class="logo">
+        <img src="sunrise_logo.png" alt="Sunrise Logo" style="height: 32px; vertical-align: middle; margin-right: 8px;" />
+        Sunrise
+      </a>
+      <nav class="top-nav">
+        <a href="#overview">Overview</a>
+        <a href="#getting-started">Getting Started</a>
+        <a href="#api">API</a>
+        <a href="#examples">Examples</a>
+      </nav>
+      <a class="top-cta" href="https://github.com/HARMONICOM/sunrise" target="_blank" rel="noreferrer">GitHub</a>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-title">Introduction</div>
+          <a href="#overview">What is Sunrise?</a>
+          <a href="#features">Key Features</a>
+          <a href="#requirements">Requirements</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-title">Guides</div>
+          <a href="#getting-started">Getting Started</a>
+          <a href="#basic-usage">Basic Usage</a>
+          <a href="#examples">Examples</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-title">API Reference</div>
+          <a href="#api">DateTime Methods</a>
+          <a href="#creation">Creation</a>
+          <a href="#arithmetic">Arithmetic</a>
+          <a href="#comparison">Comparison</a>
+          <a href="#formatting">Formatting</a>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="hero">
+          <p class="hero-eyebrow">Date & Time library for Zig</p>
+          <h1>Manipulate dates and times with fluent chaining.</h1>
+          <p class="hero-subtitle">
+            Sunrise is a modern date and time manipulation library for Zig with a fluent method chaining API.
+            It provides comprehensive date/time operations with a clean, type-safe interface and zero external dependencies.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#getting-started">Get Started</a>
+            <a class="btn ghost" href="#minimal-example">View Example</a>
+          </div>
+          <div class="hero-meta">
+            <span>Requires Zig 0.15.2+</span>
+            <span>Zero dependencies</span>
+            <span>100% type safe</span>
+          </div>
+        </section>
+
+        <section id="overview" class="doc-section">
+          <h2>Overview</h2>
+          <p>
+            Sunrise is a date and time manipulation library written in Zig. It provides a fluent method chaining API
+            for working with dates and times:
+          </p>
+          <ul>
+            <li><strong>Fluent API</strong>: Chain date operations with intuitive method syntax.</li>
+            <li><strong>Type Safety</strong>: Leverages Zig's compile-time guarantees.</li>
+            <li><strong>Zero Dependencies</strong>: Built entirely on Zig's standard library.</li>
+            <li><strong>Performance</strong>: Efficient implementations with minimal allocations.</li>
+          </ul>
+
+          <h3 id="features">Key Features</h3>
+          <ul>
+            <li><strong>Method Chaining</strong>: Fluent API for chaining date operations.</li>
+            <li><strong>Parse & Format</strong>: Convert between strings and DateTime objects (standard and ISO8601).</li>
+            <li><strong>Date Arithmetic</strong>: Add or subtract days, months, and years.</li>
+            <li><strong>Date Comparison</strong>: Compare dates and check if dates are in the same period.</li>
+            <li><strong>Date Differences</strong>: Calculate differences in days, months, and years.</li>
+            <li><strong>Date Ranges</strong>: Get start/end of day, month, and year.</li>
+          </ul>
+
+          <h3 id="requirements">Requirements</h3>
+          <ul>
+            <li><strong>Zig</strong>: 0.15.2 or later.</li>
+            <li><strong>Dependencies</strong>: None! Sunrise uses only Zig's standard library.</li>
+          </ul>
+        </section>
+
+        <section id="getting-started" class="doc-section">
+          <h2>Getting Started</h2>
+          <p>
+            This quickstart shows how to set up Sunrise as a dependency and start working with dates.
+          </p>
+
+          <h3>1. Add Sunrise as a dependency</h3>
+          <p>Fetch Sunrise using Zig's package manager:</p>
+          <pre><code class="code-block">zig fetch --save-exact=sunrise https://github.com/HARMONICOM/sunrise/archive/refs/tags/v0.1.0.tar.gz</code></pre>
+
+          <h3>2. Configure <code>build.zig</code></h3>
+          <p>Import the Sunrise module and link it into your executable:</p>
+          <pre><code class="code-block">const sunrise_dep = b.dependency("sunrise", .{
+    .target = target,
+    .optimize = optimize,
+});
+
+const exe = b.addExecutable(.{
+    .name = "app",
+    .root_source_file = b.path("src/main.zig"),
+    .target = target,
+    .optimize = optimize,
+});
+
+exe.root_module.addImport("sunrise", sunrise_dep.module("sunrise"));
+b.installArtifact(exe);</code></pre>
+
+          <h3 id="minimal-example">3. Your first Sunrise program</h3>
+          <p>Here is a simple example demonstrating method chaining:</p>
+          <pre><code class="code-block">const std = @import("std");
+const sunrise = @import("sunrise");
+
+pub fn main() !void {
+    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    defer _ = gpa.deinit();
+    const allocator = gpa.allocator();
+
+    // Get current DateTime
+    const now = sunrise.DateTime.now();
+    const formatted = try now.format(allocator, "YYYY-MM-DD hh:mm:ss");
+    defer allocator.free(formatted);
+    std.debug.print("Current time: {s}\n", .{formatted});
+
+    // Parse and chain operations
+    const dt = try sunrise.DateTime.parse("2024-01-15", .{});
+    const result = try dt
+        .addDays(7)
+        .format(allocator, "YYYY-MM-DD");
+    defer allocator.free(result);
+    std.debug.print("7 days later: {s}\n", .{result});
+
+    // Complex chaining
+    const complex = try sunrise.DateTime.parse("2024-01-15 10:30:45", .{});
+    const complex_result = try complex
+        .addMonths(2)
+        .addDays(10)
+        .subDays(3)
+        .endOfDay()
+        .format(allocator, "YYYY-MM-DD hh:mm:ss");
+    defer allocator.free(complex_result);
+    std.debug.print("After operations: {s}\n", .{complex_result});
+}</code></pre>
+
+          <p>Build and run:</p>
+          <pre><code class="code-block">zig build run</code></pre>
+        </section>
+
+        <section id="basic-usage" class="doc-section">
+          <h2>Basic Usage</h2>
+
+          <h3>Creating DateTime objects</h3>
+          <p>Create DateTime objects from various sources:</p>
+          <pre><code class="code-block">// From current time
+const now = sunrise.DateTime.now();
+
+// From Unix timestamp
+const dt1 = sunrise.DateTime.fromTimestamp(1705314645);
+
+// From string (auto-detect format)
+const dt2 = try sunrise.DateTime.parse("2024-01-15 10:30:45", .{});
+
+// From string with custom format
+const dt3 = try sunrise.DateTime.parse("15/01/2024", .{ .format = "DD/MM/YYYY" });</code></pre>
+
+          <h3>Formatting DateTime</h3>
+          <pre><code class="code-block">const dt = try sunrise.DateTime.parse("2024-01-15 10:30:45", .{});
+
+// Format with custom format string
+const formatted = try dt.format(allocator, "YYYY-MM-DD");
+defer allocator.free(formatted);
+
+// Format as ISO8601
+const iso = try dt.formatWithOptions(allocator, .{ .iso8601 = true });
+defer allocator.free(iso);
+
+// Convert to Unix timestamp
+const timestamp = dt.toTimestamp();</code></pre>
+
+          <h3>Date arithmetic</h3>
+          <pre><code class="code-block">const dt = try sunrise.DateTime.parse("2024-01-15", .{});
+
+// Add time
+const tomorrow = dt.addDays(1);
+const next_month = dt.addMonths(1);
+const next_year = dt.addYears(1);
+
+// Subtract time
+const yesterday = dt.subDays(1);
+const last_month = dt.subMonths(1);
+const last_year = dt.subYears(1);
+
+// Chain multiple operations
+const result = dt.addMonths(2).addDays(10).subDays(3);</code></pre>
+
+          <h3>Date comparison</h3>
+          <pre><code class="code-block">const dt1 = try sunrise.DateTime.parse("2024-01-15", .{});
+const dt2 = try sunrise.DateTime.parse("2024-01-20", .{});
+
+// Basic comparison
+if (dt2.isAfter(dt1)) {
+    std.debug.print("dt2 is after dt1\n", .{});
+}
+
+if (dt1.isBefore(dt2)) {
+    std.debug.print("dt1 is before dt2\n", .{});
+}
+
+// Same period checks
+if (dt1.isSameMonth(dt2)) {
+    std.debug.print("Same month\n", .{});
+}</code></pre>
+
+          <h3>Date ranges</h3>
+          <pre><code class="code-block">const dt = try sunrise.DateTime.parse("2024-01-15 10:30:45", .{});
+
+// Day boundaries
+const day_start = dt.startOfDay();    // 00:00:00
+const day_end = dt.endOfDay();        // 23:59:59
+
+// Month boundaries
+const month_start = dt.startOfMonth();
+const month_end = dt.endOfMonth();
+
+// Year boundaries
+const year_start = dt.startOfYear();
+const year_end = dt.endOfYear();</code></pre>
+        </section>
+
+        <section id="examples" class="doc-section">
+          <h2>Real-World Examples</h2>
+
+          <h3>Calculate Due Date</h3>
+          <pre><code class="code-block">pub fn calculateDueDate(allocator: std.mem.Allocator, start_date: []const u8) ![]const u8 {
+    const dt = try sunrise.DateTime.parse(start_date, .{});
+    return try dt
+        .addMonths(2)
+        .addDays(5)
+        .endOfDay()
+        .format(allocator, "MMMM DD, YYYY at hh:mm:ss");
+}</code></pre>
+
+          <h3>Age Calculator</h3>
+          <pre><code class="code-block">pub fn calculateAge(birthdate_str: []const u8) !i32 {
+    const birthdate = try sunrise.DateTime.parse(birthdate_str, .{});
+    const today = sunrise.DateTime.now();
+    return today.diffInYears(birthdate);
+}</code></pre>
+
+          <h3>Date Range Generator</h3>
+          <pre><code class="code-block">pub fn getWeekRange(allocator: std.mem.Allocator, date_str: []const u8) !struct { start: []const u8, end: []const u8 } {
+    const dt = try sunrise.DateTime.parse(date_str, .{});
+
+    const start = try dt.startOfDay().format(allocator, "YYYY-MM-DD hh:mm:ss");
+    const end = try dt.addDays(6).endOfDay().format(allocator, "YYYY-MM-DD hh:mm:ss");
+
+    return .{ .start = start, .end = end };
+}</code></pre>
+
+          <h3>Complex Operations</h3>
+          <pre><code class="code-block">pub fn processDate(allocator: std.mem.Allocator) ![]const u8 {
+    const dt = try sunrise.DateTime.parse("2024-01-01", .{});
+
+    // Chain multiple operations
+    return try dt
+        .addYears(1)
+        .addMonths(2)
+        .addDays(14)
+        .startOfDay()
+        .format(allocator, "YYYY-MM-DD hh:mm:ss");
+    // Result: 2025-03-15 00:00:00
+}</code></pre>
+        </section>
+
+        <section id="api" class="doc-section">
+          <h2>API Reference</h2>
+
+          <h3 id="creation">Creation Methods</h3>
+          <ul>
+            <li><code>DateTime.now() DateTime</code> – Create from current time</li>
+            <li><code>DateTime.fromTimestamp(timestamp) DateTime</code> – Create from Unix timestamp</li>
+            <li><code>DateTime.parse(date_str, options) !DateTime</code> – Parse date string</li>
+          </ul>
+
+          <h3 id="arithmetic">Date Arithmetic</h3>
+          <ul>
+            <li><code>addDays(days) DateTime</code> – Add days</li>
+            <li><code>addMonths(months) DateTime</code> – Add months</li>
+            <li><code>addYears(years) DateTime</code> – Add years</li>
+            <li><code>subDays(days) DateTime</code> – Subtract days</li>
+            <li><code>subMonths(months) DateTime</code> – Subtract months</li>
+            <li><code>subYears(years) DateTime</code> – Subtract years</li>
+          </ul>
+
+          <h3>Date Ranges</h3>
+          <ul>
+            <li><code>startOfDay() DateTime</code> – Start of day (00:00:00)</li>
+            <li><code>endOfDay() DateTime</code> – End of day (23:59:59)</li>
+            <li><code>startOfMonth() DateTime</code> – First day of month</li>
+            <li><code>endOfMonth() DateTime</code> – Last day of month</li>
+            <li><code>startOfYear() DateTime</code> – First day of year</li>
+            <li><code>endOfYear() DateTime</code> – Last day of year</li>
+          </ul>
+
+          <h3 id="comparison">Date Comparison</h3>
+          <ul>
+            <li><code>isAfter(other) bool</code> – Check if after another date</li>
+            <li><code>isBefore(other) bool</code> – Check if before another date</li>
+            <li><code>isEqual(other) bool</code> – Check if equal to another date</li>
+            <li><code>isSameDay(other) bool</code> – Check if same day</li>
+            <li><code>isSameMonth(other) bool</code> – Check if same month</li>
+            <li><code>isSameYear(other) bool</code> – Check if same year</li>
+          </ul>
+
+          <h3>Date Differences</h3>
+          <ul>
+            <li><code>diffInDays(other) i64</code> – Calculate days difference</li>
+            <li><code>diffInMonths(other) i32</code> – Calculate months difference</li>
+            <li><code>diffInYears(other) i32</code> – Calculate years difference</li>
+          </ul>
+
+          <h3 id="formatting">Formatting</h3>
+          <ul>
+            <li><code>format(allocator, format_str) ![]const u8</code> – Format with custom format</li>
+            <li><code>formatWithOptions(allocator, options) ![]const u8</code> – Format with options</li>
+            <li><code>toTimestamp() i64</code> – Convert to Unix timestamp</li>
+          </ul>
+
+          <h3>Format Tokens</h3>
+          <ul>
+            <li><code>YYYY</code> – 4-digit year (2024)</li>
+            <li><code>YY</code> – 2-digit year (24)</li>
+            <li><code>MMMM</code> – Full month name (January)</li>
+            <li><code>MMM</code> – Short month name (Jan)</li>
+            <li><code>MM</code> – 2-digit month (01-12)</li>
+            <li><code>DD</code> – 2-digit day (01-31)</li>
+            <li><code>hh</code> – 2-digit hour (00-23)</li>
+            <li><code>mm</code> – 2-digit minute (00-59)</li>
+            <li><code>ss</code> – 2-digit second (00-59)</li>
+          </ul>
+
+          <p>
+            For detailed API documentation with examples, see the
+            <a href="https://github.com/HARMONICOM/sunrise/blob/main/documents/api-reference.md">API Reference</a>.
+          </p>
+        </section>
+
+        <section id="project-structure" class="doc-section">
+          <h2>Project Structure</h2>
+          <p>Sunrise is organized into focused modules:</p>
+          <pre><code class="code-block">sunrise/
+├── src/
+│   ├── sunrise.zig        # Main module export
+│   └── sunrise/
+│       ├── datetime.zig   # DateTime type with method chaining
+│       ├── helpers.zig    # Helper functions
+│       ├── format.zig     # Date formatting
+│       ├── parse.zig      # Date parsing
+│       ├── add.zig        # Addition operations
+│       ├── subtract.zig   # Subtraction operations
+│       ├── difference.zig # Difference calculations
+│       ├── startEnd.zig   # Period boundaries
+│       └── compare.zig    # Comparison operations
+├── tests/                 # Comprehensive test suite
+├── examples/              # Example code
+└── documents/             # Full documentation</code></pre>
+        </section>
+
+        <section id="testing" class="doc-section">
+          <h2>Testing</h2>
+          <p>
+            Sunrise includes comprehensive tests covering all features:
+          </p>
+          <pre><code class="code-block"># Run all tests
+zig build test
+
+# Run example
+zig build example
+
+# Or using Docker
+docker compose run --rm app zig build test
+docker compose run --rm app zig build example</code></pre>
+          <p>
+            Test coverage includes parse/format, arithmetic, comparison, differences, ranges, and edge cases
+            (leap years, month boundaries, etc.).
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span>&copy; 2025 HARMONICOM.</span>
+        <a href="https://github.com/HARMONICOM/sunrise" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
