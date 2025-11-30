@@ -258,4 +258,3 @@ const formatted = try dt.format(arena.allocator(), "YYYY-MM-DD");
 
 - **[Getting Started](getting-started.md)** - Set up Sunrise in your project
 - **[API Reference](api-reference.md)** - Explore all available methods
-- **Examples** - Check the `examples/` directory for more usage patterns

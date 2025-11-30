@@ -21,7 +21,6 @@
         <a href="#overview">Overview</a>
         <a href="#getting-started">Getting Started</a>
         <a href="#api">API</a>
-        <a href="#examples">Examples</a>
       </nav>
       <a class="top-cta" href="https://github.com/HARMONICOM/sunrise" target="_blank" rel="noreferrer">GitHub</a>
     </header>
@@ -38,7 +37,6 @@
           <div class="sidebar-title">Guides</div>
           <a href="#getting-started">Getting Started</a>
           <a href="#basic-usage">Basic Usage</a>
-          <a href="#examples">Examples</a>
         </div>
         <div class="sidebar-section">
           <div class="sidebar-title">API Reference</div>
@@ -60,7 +58,6 @@
           </p>
           <div class="hero-actions">
             <a class="btn primary" href="#getting-started">Get Started</a>
-            <a class="btn ghost" href="#minimal-example">View Example</a>
           </div>
           <div class="hero-meta">
             <span>Requires Zig 0.15.2+</span>
@@ -247,51 +244,6 @@ const year_start = dt.startOfYear();
 const year_end = dt.endOfYear();</code></pre>
         </section>
 
-        <section id="examples" class="doc-section">
-          <h2>Real-World Examples</h2>
-
-          <h3>Calculate Due Date</h3>
-          <pre><code class="code-block">pub fn calculateDueDate(allocator: std.mem.Allocator, start_date: []const u8) ![]const u8 {
-    const dt = try sunrise.DateTime.parse(start_date, .{});
-    return try dt
-        .addMonths(2)
-        .addDays(5)
-        .endOfDay()
-        .format(allocator, "MMMM DD, YYYY at hh:mm:ss");
-}</code></pre>
-
-          <h3>Age Calculator</h3>
-          <pre><code class="code-block">pub fn calculateAge(birthdate_str: []const u8) !i32 {
-    const birthdate = try sunrise.DateTime.parse(birthdate_str, .{});
-    const today = sunrise.DateTime.now();
-    return today.diffInYears(birthdate);
-}</code></pre>
-
-          <h3>Date Range Generator</h3>
-          <pre><code class="code-block">pub fn getWeekRange(allocator: std.mem.Allocator, date_str: []const u8) !struct { start: []const u8, end: []const u8 } {
-    const dt = try sunrise.DateTime.parse(date_str, .{});
-
-    const start = try dt.startOfDay().format(allocator, "YYYY-MM-DD hh:mm:ss");
-    const end = try dt.addDays(6).endOfDay().format(allocator, "YYYY-MM-DD hh:mm:ss");
-
-    return .{ .start = start, .end = end };
-}</code></pre>
-
-          <h3>Complex Operations</h3>
-          <pre><code class="code-block">pub fn processDate(allocator: std.mem.Allocator) ![]const u8 {
-    const dt = try sunrise.DateTime.parse("2024-01-01", .{});
-
-    // Chain multiple operations
-    return try dt
-        .addYears(1)
-        .addMonths(2)
-        .addDays(14)
-        .startOfDay()
-        .format(allocator, "YYYY-MM-DD hh:mm:ss");
-    // Result: 2025-03-15 00:00:00
-}</code></pre>
-        </section>
-
         <section id="api" class="doc-section">
           <h2>API Reference</h2>
 
@@ -382,7 +334,6 @@ const year_end = dt.endOfYear();</code></pre>
 │       ├── startEnd.zig   # Period boundaries
 │       └── compare.zig    # Comparison operations
 ├── tests/                 # Comprehensive test suite
-├── examples/              # Example code
 └── documents/             # Full documentation</code></pre>
         </section>
 
@@ -394,12 +345,8 @@ const year_end = dt.endOfYear();</code></pre>
           <pre><code class="code-block"># Run all tests
 zig build test
 
-# Run example
-zig build example
-
 # Or using Docker
-docker compose run --rm app zig build test
-docker compose run --rm app zig build example</code></pre>
+docker compose run --rm app zig build test</code></pre>
           <p>
             Test coverage includes parse/format, arithmetic, comparison, differences, ranges, and edge cases
             (leap years, month boundaries, etc.).

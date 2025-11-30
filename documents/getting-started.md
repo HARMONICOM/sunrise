@@ -286,7 +286,6 @@ const dt3 = try sunrise.DateTime.parse("10:30:45", .{
 
 - **[API Reference](api-reference.md)** - Complete method documentation
 - **[Overview](overview.md)** - Architecture and design philosophy
-- **Examples** - Check the `examples/` directory for more patterns
 
 ## Troubleshooting
 
@@ -314,5 +313,4 @@ If Sunrise isn't found:
 ## Getting Help
 
 - **Documentation**: Start with the [API Reference](api-reference.md)
-- **Examples**: See `examples/method_chaining_example.zig`
 - **Issues**: Report bugs on [GitHub Issues](https://github.com/HARMONICOM/sunrise/issues)

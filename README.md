@@ -284,12 +284,6 @@ const dt2 = try sunrise.DateTime.parse("[INFO] 2024-01-15 10:30:45 - Application
 // Extracts: 2024-01-15 10:30:45
 ```
 
-### Run the Complete Example
-
-```bash
-make zig build example
-```
-
 ## Project Structure
 
 ```
@@ -308,8 +302,6 @@ sunrise/
 │       └── compare.zig                 # Date comparison operations
 ├── tests/                              # Test suite
 │   └── datetime_test.zig               # Comprehensive tests
-├── examples/                           # Example code
-│   └── method_chaining_example.zig     # Complete usage examples
 ├── documents/                          # User documentation
 │   ├── README.md
 │   ├── overview.md

@@ -55,8 +55,7 @@ If you encounter issues or have questions:
 
 1. Check the [API Reference](api-reference.md) for detailed method documentation
 2. Review the [Getting Started](getting-started.md) guide for setup help
-3. Look at the examples in the `examples/` directory
-4. Open an issue on [GitHub](https://github.com/HARMONICOM/sunrise/issues)
+3. Open an issue on [GitHub](https://github.com/HARMONICOM/sunrise/issues)
 
 ## Contributing
 
