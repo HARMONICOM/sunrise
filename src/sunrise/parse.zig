@@ -59,8 +59,17 @@ pub fn parse(date_str: []const u8, options: ParseOptions) !i64 {
 
 /// Parse date/time string with format string (date-fns style)
 fn parseWithFormat(date_str: []const u8, format_str: []const u8, reference_date: i64) ParseError!i64 {
-    var tokens = try tokenizeFormat(std.heap.page_allocator, format_str);
-    defer tokens.deinit(std.heap.page_allocator);
+    // The tokenizer's ArrayList(FormatToken) used std.heap.page_allocator,
+    // which routed every parseWithFormat call to one mmap + one munmap
+    // syscall pair. Realistic format strings tokenize into a handful of
+    // entries (~20 tokens × 24 bytes), so a 1 KiB stack buffer covers the
+    // common case for free; std.heap.stackFallback transparently spills
+    // to page_allocator for any pathologically long format string,
+    // preserving the previous behavior with zero API change.
+    var sfa = std.heap.stackFallback(1024, std.heap.page_allocator);
+    const allocator = sfa.get();
+    var tokens = try tokenizeFormat(allocator, format_str);
+    defer tokens.deinit(allocator);
 
     var date_components = DateComponents{
         .year = null,
